@@ -113,6 +113,8 @@ export {
 	mergeTextBlocks,
 	mergeSubclausesBlocks,
 	cleanupBlocks,
+	tidyBlocksAfterEdit,
+	convertTextBlockToSubClause,
 	subClauseToOperativeClause,
 	findLastSubclausesBlockIndex,
 	appendNestedSubClause,

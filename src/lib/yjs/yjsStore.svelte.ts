@@ -34,7 +34,8 @@ import {
 	createEmptySubClause,
 	createSubclausesBlock,
 	createTextBlock,
-	cleanupBlocks,
+	tidyBlocksAfterEdit,
+	convertTextBlockToSubClause,
 	appendNestedSubClause,
 	subClauseToOperativeClause,
 	MAX_SUBCLAUSE_DEPTH
@@ -507,6 +508,12 @@ export function createYjsStore(yDoc: Y.Doc, opts: YjsStoreOptions = {}): Resolut
 		return block.id;
 	}
 
+	/** Rebuilds the blocks only when tidying changed something, so untouched texts keep their cursors. */
+	function tidyBlocks(blocks: Y.Array<Y.Map<unknown>>) {
+		const tidied = tidyBlocksAfterEdit(readBlocksAsJson(blocks));
+		if (tidied.length !== blocks.length) replaceBlocks(blocks, tidied);
+	}
+
 	function deleteBlock(path: ClausePath, blockId: string) {
 		tx(() => {
 			const blocks = clauseBlocksFor(path);
@@ -514,10 +521,25 @@ export function createYjsStore(yDoc: Y.Doc, opts: YjsStoreOptions = {}): Resolut
 			const idx = findIndexById(blocks, blockId);
 			if (idx <= 0) return; // first text block is required
 			blocks.delete(idx, 1);
-			// Apply cleanup by reading + replacing from JSON.
-			const cleaned = cleanupBlocks(readBlocksAsJson(blocks));
-			replaceBlocks(blocks, cleaned);
+			tidyBlocks(blocks);
 		});
+	}
+
+	function convertTextToSubClause(path: ClausePath, blockId: string): string {
+		let subClauseId = '';
+		tx(() => {
+			if (path.kind === 'subclause') {
+				const loc = findSubClauseY(path.subClauseId);
+				if (!loc || loc.depth >= MAX_SUBCLAUSE_DEPTH) return;
+			}
+			const blocks = clauseBlocksFor(path);
+			if (!blocks) return;
+			const converted = convertTextBlockToSubClause(readBlocksAsJson(blocks), blockId);
+			if (!converted) return;
+			replaceBlocks(blocks, converted.blocks);
+			subClauseId = converted.subClauseId;
+		});
+		return subClauseId;
 	}
 
 	function appendSubclausesBlock(path: ClausePath, initialItems?: SubClause[]): string {
@@ -586,8 +608,7 @@ export function createYjsStore(yDoc: Y.Doc, opts: YjsStoreOptions = {}): Resolut
 			block.items.delete(idx, 1);
 			if (block.items.length === 0) {
 				block.parentBlocks.delete(block.blockIndex, 1);
-				const cleaned = cleanupBlocks(readBlocksAsJson(block.parentBlocks));
-				replaceBlocks(block.parentBlocks, cleaned);
+				tidyBlocks(block.parentBlocks);
 			}
 		});
 	}
@@ -637,8 +658,7 @@ export function createYjsStore(yDoc: Y.Doc, opts: YjsStoreOptions = {}): Resolut
 				block.items.delete(idx, 1);
 				if (block.items.length === 0) {
 					block.parentBlocks.delete(block.blockIndex, 1);
-					const cleaned = cleanupBlocks(readBlocksAsJson(block.parentBlocks));
-					replaceBlocks(block.parentBlocks, cleaned);
+					tidyBlocks(block.parentBlocks);
 				}
 				const newOperative = subClauseToOperativeClause(targetJson);
 				ops.insert(opIdx + 1, [buildYOperative(newOperative)]);
@@ -652,8 +672,7 @@ export function createYjsStore(yDoc: Y.Doc, opts: YjsStoreOptions = {}): Resolut
 			block.items.delete(idx, 1);
 			if (block.items.length === 0) {
 				block.parentBlocks.delete(block.blockIndex, 1);
-				const cleaned = cleanupBlocks(readBlocksAsJson(block.parentBlocks));
-				replaceBlocks(block.parentBlocks, cleaned);
+				tidyBlocks(block.parentBlocks);
 			}
 			parentLoc.container.insert(parentLoc.index + 1, [buildYSubClause(targetJson)]);
 			result = { kind: 'toParent' };
@@ -839,6 +858,7 @@ export function createYjsStore(yDoc: Y.Doc, opts: YjsStoreOptions = {}): Resolut
 		updateTextBlock,
 		appendTextBlock,
 		deleteBlock,
+		convertTextToSubClause,
 		appendSubclausesBlock,
 		addSubClause,
 		deleteSubClause,

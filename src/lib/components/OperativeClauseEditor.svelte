@@ -62,6 +62,14 @@
 		store.deleteBlock({ kind: 'operative', clauseId: clause.id }, blockId);
 	}
 
+	function convertToSubClause(blockId: string) {
+		store.convertTextToSubClause({ kind: 'operative', clauseId: clause.id }, blockId);
+	}
+
+	function addSubClauseAfter(lastSubClauseId?: string) {
+		store.addSubClause({ kind: 'operative', clauseId: clause.id }, lastSubClauseId);
+	}
+
 	function handleFirstInput(content: string) {
 		showSuggestions = content.length > 0 && content.length < 30 && !content.includes(',');
 		onInteraction?.();
@@ -147,10 +155,20 @@
 
 			{#if blockIndex > 0}
 				<div class="flex flex-wrap gap-1 ml-10 mt-1">
+					<button
+						type="button"
+						class="btn btn-ghost btn-xs gap-1 text-primary"
+						{disabled}
+						onclick={() => convertToSubClause(block.id)}
+					>
+						<i class="ph-fill ph-text-indent" aria-hidden="true"></i>
+						{t.resolutionConvertToSubClause}
+					</button>
 					<div class="flex-1"></div>
 					<button
 						type="button"
 						class="btn btn-ghost btn-xs gap-1 text-error"
+						{disabled}
 						onclick={() => deleteBlock(block.id)}
 					>
 						<i class="ph-fill ph-trash"></i>
@@ -168,15 +186,27 @@
 					{disabled}
 					{labels}
 				/>
-				<div class="mt-2 flex gap-1 ml-4">
+				<div class="mt-2 flex flex-wrap gap-1 ml-4">
 					<button
 						type="button"
 						class="btn btn-ghost btn-xs gap-1 text-primary"
-						onclick={addContinuationText}
+						{disabled}
+						onclick={() => addSubClauseAfter(block.items.at(-1)?.id)}
 					>
-						<i class="ph-fill ph-paragraph"></i>
-						{t.resolutionAddContinuation}
+						<i class="ph-fill ph-plus" aria-hidden="true"></i>
+						{t.resolutionAddSubClause}
 					</button>
+					{#if blockIndex === clause.blocks.length - 1}
+						<button
+							type="button"
+							class="btn btn-ghost btn-xs gap-1 text-base-content/70"
+							{disabled}
+							onclick={addContinuationText}
+						>
+							<i class="ph-fill ph-paragraph" aria-hidden="true"></i>
+							{t.resolutionAddContinuation}
+						</button>
+					{/if}
 				</div>
 			</div>
 		{/if}

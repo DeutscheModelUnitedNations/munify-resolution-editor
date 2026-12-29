@@ -32,6 +32,7 @@ export interface ResolutionEditorLabels {
 	resolutionAddSibling: string;
 	resolutionAddNested: string;
 	resolutionAddContinuation: string;
+	resolutionConvertToSubClause: string;
 
 	// Placeholders
 	resolutionPreamblePlaceholder: string;

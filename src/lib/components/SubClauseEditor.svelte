@@ -53,6 +53,14 @@
 		store.deleteBlock({ kind: 'subclause', subClauseId }, blockId);
 	}
 
+	function convertToSubClause(subClauseId: string, blockId: string) {
+		store.convertTextToSubClause({ kind: 'subclause', subClauseId }, blockId);
+	}
+
+	function addNestedAfter(subClauseId: string, lastSubClauseId?: string) {
+		store.addSubClause({ kind: 'subclause', subClauseId }, lastSubClauseId);
+	}
+
 	function hasSubclausesBlock(subClause: SubClause): boolean {
 		return subClause.blocks.some((b) => b.type === 'subclauses');
 	}
@@ -179,6 +187,17 @@
 								</div>
 							{:else}
 								<div class="flex flex-wrap gap-1 mt-1">
+									{#if depth < MAX_SUBCLAUSE_DEPTH}
+										<button
+											type="button"
+											class="btn btn-ghost btn-xs gap-1 text-primary"
+											{disabled}
+											onclick={() => convertToSubClause(subClause.id, block.id)}
+										>
+											<i class="ph-fill ph-text-indent text-xs" aria-hidden="true"></i>
+											{t.resolutionConvertToSubClause}
+										</button>
+									{/if}
 									<div class="flex-1"></div>
 									<div class="tooltip" data-tip={t.resolutionDeleteBlock}>
 										<button
@@ -204,15 +223,27 @@
 							{disabled}
 							{labels}
 						/>
-						<div class="mt-1 flex gap-1">
+						<div class="mt-1 flex flex-wrap gap-1">
 							<button
 								type="button"
 								class="btn btn-ghost btn-xs gap-1 text-primary"
-								onclick={() => addContinuationText(subClause.id)}
+								{disabled}
+								onclick={() => addNestedAfter(subClause.id, block.items.at(-1)?.id)}
 							>
-								<i class="ph-fill ph-paragraph text-xs"></i>
-								{t.resolutionAddContinuation}
+								<i class="ph-fill ph-plus text-xs" aria-hidden="true"></i>
+								{t.resolutionAddSubClause}
 							</button>
+							{#if blockIndex === subClause.blocks.length - 1}
+								<button
+									type="button"
+									class="btn btn-ghost btn-xs gap-1 text-base-content/70"
+									{disabled}
+									onclick={() => addContinuationText(subClause.id)}
+								>
+									<i class="ph-fill ph-paragraph text-xs" aria-hidden="true"></i>
+									{t.resolutionAddContinuation}
+								</button>
+							{/if}
 						</div>
 					</div>
 				{/if}

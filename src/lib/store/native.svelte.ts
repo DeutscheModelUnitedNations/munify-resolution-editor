@@ -19,7 +19,8 @@ import {
 	createEmptySubClause,
 	createTextBlock,
 	createSubclausesBlock,
-	cleanupBlocks,
+	tidyBlocksAfterEdit,
+	convertTextBlockToSubClause,
 	appendNestedSubClause,
 	subClauseToOperativeClause,
 	MAX_SUBCLAUSE_DEPTH
@@ -249,11 +250,27 @@ export function createNativeStore(
 		// First text block is required and cannot be removed.
 		if (idx <= 0) return;
 		blocks.splice(idx, 1);
-		const cleaned = cleanupBlocks($state.snapshot(target.clause).blocks);
+		const cleaned = tidyBlocksAfterEdit($state.snapshot(target.clause).blocks);
 		// Replace the array contents in place to preserve `$state` reactivity.
 		blocks.length = 0;
 		blocks.push(...cleaned);
 		notify();
+	}
+
+	function convertTextToSubClause(path: ClausePath, blockId: string): string {
+		if (path.kind === 'subclause') {
+			const loc = findSubClause(path.subClauseId);
+			if (!loc || loc.depth >= MAX_SUBCLAUSE_DEPTH) return '';
+		}
+		const target = findOperativeOrSub(path);
+		if (!target) return '';
+		const converted = convertTextBlockToSubClause($state.snapshot(target.clause).blocks, blockId);
+		if (!converted) return '';
+		const blocks = target.clause.blocks;
+		blocks.length = 0;
+		blocks.push(...converted.blocks);
+		notify();
+		return converted.subClauseId;
 	}
 
 	function appendSubclausesBlock(path: ClausePath, initialItems?: SubClause[]): string {
@@ -308,7 +325,7 @@ export function createNativeStore(
 		// If empty, drop the subclauses block + cleanup
 		if (block.items.length === 0) {
 			block.parentBlocks.splice(block.blockIndex, 1);
-			const cleaned = cleanupBlocks(structuredClone($state.snapshot(block.parentBlocks)));
+			const cleaned = tidyBlocksAfterEdit(structuredClone($state.snapshot(block.parentBlocks)));
 			block.parentBlocks.length = 0;
 			block.parentBlocks.push(...cleaned);
 		}
@@ -364,7 +381,7 @@ export function createNativeStore(
 			block.items.splice(idx, 1);
 			if (block.items.length === 0) {
 				block.parentBlocks.splice(block.blockIndex, 1);
-				const cleaned = cleanupBlocks(structuredClone($state.snapshot(block.parentBlocks)));
+				const cleaned = tidyBlocksAfterEdit(structuredClone($state.snapshot(block.parentBlocks)));
 				block.parentBlocks.length = 0;
 				block.parentBlocks.push(...cleaned);
 			}
@@ -384,7 +401,7 @@ export function createNativeStore(
 		block.items.splice(idx, 1);
 		if (block.items.length === 0) {
 			block.parentBlocks.splice(block.blockIndex, 1);
-			const cleaned = cleanupBlocks(structuredClone($state.snapshot(block.parentBlocks)));
+			const cleaned = tidyBlocksAfterEdit(structuredClone($state.snapshot(block.parentBlocks)));
 			block.parentBlocks.length = 0;
 			block.parentBlocks.push(...cleaned);
 		}
@@ -483,6 +500,7 @@ export function createNativeStore(
 		updateTextBlock,
 		appendTextBlock,
 		deleteBlock,
+		convertTextToSubClause,
 		appendSubclausesBlock,
 		addSubClause,
 		deleteSubClause,
