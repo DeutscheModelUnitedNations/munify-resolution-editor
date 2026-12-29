@@ -145,7 +145,13 @@ export interface ResolutionStore {
 	// ===================================================================
 	updateTextBlock(path: ClausePath, blockId: string, content: string): void;
 	appendTextBlock(path: ClausePath): string;
+	/** Removes one block. Other text blocks stay as they are. */
 	deleteBlock(path: ClausePath, blockId: string): void;
+	/**
+	 * Turns a continuation text into the last sub-clause of the list before it.
+	 * Returns the new sub-clause's id, or '' when it cannot be converted.
+	 */
+	convertTextToSubClause(path: ClausePath, blockId: string): string;
 	appendSubclausesBlock(path: ClausePath, initialItems?: SubClause[]): string;
 
 	// ===================================================================

@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `ResolutionStore.convertTextToSubClause(path, blockId)` in both stores, and a "Convert to sub-clause" button on every closing text. Custom `ResolutionStore` implementations must add the method.
+- A labelled "Sub-clause" button below every sub-clause list. Until now the only labelled button there added a closing text, which authors mistook for the next sub-clause.
+- Label `resolutionConvertToSubClause`; schema helpers `tidyBlocksAfterEdit` and `convertTextBlockToSubClause`.
+
+### Changed
+
+- The button for a closing text is offered only while the clause does not end in one, and is less prominent. The default labels call it "Closing text after the list" / "Schlusstext nach der Aufzählung".
+
+### Fixed
+
+- **Deleting one closing text no longer merges the others.** `deleteBlock` joined all neighbouring text blocks into one. It now removes only the given block. Deleting or outdenting the last sub-clause no longer joins the texts around the list either.
+
 ## [0.7.0]
 
 ### Changed

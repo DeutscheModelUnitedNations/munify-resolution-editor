@@ -494,6 +494,49 @@ export function cleanupBlocks(blocks: ClauseBlock[]): ClauseBlock[] {
 }
 
 /**
+ * Tidy a blocks array after an edit: drops emptied subclauses blocks and joins
+ * subclauses blocks that became neighbours. Unlike `cleanupBlocks` it never
+ * touches text blocks, so removing one text leaves the author's others as they are.
+ */
+export function tidyBlocksAfterEdit(blocks: ClauseBlock[]): ClauseBlock[] {
+	let result = blocks.filter((block) => block.type !== 'subclauses' || block.items.length > 0);
+	for (let i = result.length - 1; i > 0; i--) {
+		result = mergeSubclausesBlocks(result, i - 1, i);
+	}
+	return result;
+}
+
+/**
+ * Turn a continuation text block into a subclause. It becomes the last item of
+ * the closest subclauses block before it, or starts a new list in its place when
+ * there is none. Returns null when the block is not a continuation text.
+ */
+export function convertTextBlockToSubClause(
+	blocks: ClauseBlock[],
+	blockId: string
+): { blocks: ClauseBlock[]; subClauseId: string } | null {
+	const index = blocks.findIndex((b) => b.id === blockId);
+	const block = blocks[index];
+	// The first text block is the clause itself.
+	if (index <= 0 || block.type !== 'text') return null;
+
+	const subClause: SubClause = {
+		id: generateSubClauseId(),
+		blocks: [createTextBlock(block.content)]
+	};
+	const listIndex = findLastSubclausesBlockIndex(blocks.slice(0, index));
+	const list = blocks[listIndex];
+	const next = [...blocks];
+	if (list?.type === 'subclauses') {
+		next[listIndex] = { ...list, items: [...list.items, subClause] };
+		next.splice(index, 1);
+	} else {
+		next[index] = createSubclausesBlock([subClause]);
+	}
+	return { blocks: tidyBlocksAfterEdit(next), subClauseId: subClause.id };
+}
+
+/**
  * Convert a SubClause to an OperativeClause.
  * Used when outdenting from depth 1 to top level.
  */

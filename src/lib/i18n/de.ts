@@ -30,13 +30,14 @@ export const germanLabels: ResolutionEditorLabels = {
 	resolutionAddSubClause: 'Unterklausel',
 	resolutionAddSibling: 'Klausel hinzufügen',
 	resolutionAddNested: 'Verschachtelte Klausel',
-	resolutionAddContinuation: 'Fortsetzungstext',
+	resolutionAddContinuation: 'Schlusstext nach der Aufzählung',
+	resolutionConvertToSubClause: 'In Unterklausel umwandeln',
 
 	// Placeholders
 	resolutionPreamblePlaceholder: 'Präambelklausel eingeben...',
 	resolutionOperativePlaceholder: 'Operativklausel eingeben...',
 	resolutionSubClausePlaceholder: 'Unterklausel eingeben...',
-	resolutionContinuationPlaceholder: 'Fortsetzungstext eingeben...',
+	resolutionContinuationPlaceholder: 'Schlusstext nach der Aufzählung (keine Unterklausel)...',
 
 	// Empty states
 	resolutionNoPreambleClauses: 'Noch keine Präambelklauseln vorhanden.',

@@ -30,13 +30,14 @@ export const englishLabels: ResolutionEditorLabels = {
 	resolutionAddSubClause: 'Sub-clause',
 	resolutionAddSibling: 'Add Clause',
 	resolutionAddNested: 'Nested Clause',
-	resolutionAddContinuation: 'Continuation Text',
+	resolutionAddContinuation: 'Closing text after the list',
+	resolutionConvertToSubClause: 'Convert to sub-clause',
 
 	// Placeholders
 	resolutionPreamblePlaceholder: 'Enter preamble clause...',
 	resolutionOperativePlaceholder: 'Enter operative clause...',
 	resolutionSubClausePlaceholder: 'Enter sub-clause...',
-	resolutionContinuationPlaceholder: 'Enter continuation text...',
+	resolutionContinuationPlaceholder: 'Closing text after the list (not a sub-clause)...',
 
 	// Empty states
 	resolutionNoPreambleClauses: 'No preamble clauses yet.',
